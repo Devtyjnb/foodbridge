@@ -1,1 +1,20 @@
 @import "tailwindcss";
+@import "@fontsource-variable/figtree";
+@import "@fontsource-variable/bricolage-grotesque";
+
+@theme {
+  --font-sans: "Figtree Variable", sans-serif;
+  --font-display: "Bricolage Grotesque Variable", sans-serif;
+  --color-forest: #14452f;
+  --color-leaf: #1f7a4d;
+  --color-mint: #eef6f0;
+  --color-ink: #13251b;
+  --color-urgent: #a34a0b;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+body { @apply bg-white font-sans text-ink antialiased; }
+h1, h2, h3 { @apply font-display tracking-tight; }
