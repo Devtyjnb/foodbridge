@@ -3,9 +3,11 @@ import { Link } from 'react-router';
 import { Menu, X } from 'lucide-react';
 import Logo from '../ui/Logo.jsx';
 import Button from '../ui/Button.jsx';
+import { useAuth } from '../../hooks/useAuth.js';
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+    const { user } = useAuth();
   const close = () => setOpen(false);
 
   return (
@@ -25,8 +27,14 @@ export default function Navbar() {
         >
           <a href="/#how" onClick={close}>How it works</a>
           <a href="/#features" onClick={close}>Features</a>
-          <Link to="/login" onClick={close}>Log in</Link>
-          <span onClick={close}><Button to="/register">Sign up</Button></span>
+                    {user ? (
+            <Link to={`/${user.role}`} onClick={close}>Dashboard</Link>
+          ) : (
+            <>
+              <Link to="/login" onClick={close}>Log in</Link>
+              <span onClick={close}><Button to="/register">Sign up</Button></span>
+            </>
+          )}
         </div>
       </nav>
     </header>

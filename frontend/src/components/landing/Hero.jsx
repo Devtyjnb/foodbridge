@@ -14,7 +14,7 @@ export default function Hero() {
         </p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
           <Button to="/register">Donate food</Button>
-          <Button to="/register" variant="secondary">Register your NGO</Button>
+          <Button to="/register?role=ngo" variant="secondary">Register your NGO</Button>
         </div>
       </div>
 

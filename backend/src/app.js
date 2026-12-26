@@ -1,18 +1,21 @@
 import express from 'express';
 import helmet from 'helmet';
 import morgan from 'morgan';
+import cookieParser from 'cookie-parser';
 import healthRoutes from './routes/healthRoutes.js';
+import authRoutes from './routes/authRoutes.js';
 import { notFound, errorHandler } from './middleware/errorHandlers.js';
 
 const app = express();
 
-app.use(helmet());                         // safer HTTP headers
-app.use(morgan('dev'));                    // logs each request
-app.use(express.json({ limit: '100kb' })); // reads JSON bodies
+app.use(helmet());
+app.use(morgan('dev'));
+app.use(express.json({ limit: '100kb' }));
+app.use(cookieParser());
 
 app.use('/api/health', healthRoutes);
+app.use('/api/auth', authRoutes);
 
-// These two must come last
 app.use(notFound);
 app.use(errorHandler);
 

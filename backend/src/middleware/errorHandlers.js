@@ -3,6 +3,11 @@ export function notFound(req, res) {
 }
 
 export function errorHandler(error, req, res, next) {
+  // MongoDB's code for a repeated unique value
+  if (error.code === 11000) {
+    return res.status(409).json({ message: 'An account with this email already exists' });
+  }
+
   console.error(error);
 
   const status = error.status || 500;
