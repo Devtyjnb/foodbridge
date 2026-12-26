@@ -17,7 +17,7 @@ export default function AuthProvider({ children }) {
   const register = async (data) => setUser(await registerUser(data));
   const logout = async () => {
     await logoutUser();
-    setUser(null);
+    setUser(<AuthContext.Provider value={{ user, setUser, loading, login, register, logout }}></AuthContext.Provider>);
   };
 
   return (

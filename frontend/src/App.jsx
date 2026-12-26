@@ -7,9 +7,13 @@ import DashboardPage from './pages/DashboardPage.jsx';
 import ComingSoonPage from './pages/ComingSoonPage.jsx';
 import ProtectedRoute from './routes/ProtectedRoute.jsx';
 import GuestRoute from './routes/GuestRoute.jsx';
+import DonorLayout from './layouts/DonorLayout.jsx';
+import DonationListPage from './pages/donor/DonationListPage.jsx';
+import DonationFormPage from './pages/donor/DonationFormPage.jsx';
+import DonationDetailPage from './pages/donor/DonationDetailPage.jsx';
+import ProfilePage from './pages/donor/ProfilePage.jsx';
 
 const dashboards = [
-  ['donor', 'Donor dashboard'],
   ['ngo', 'NGO dashboard'],
   ['admin', 'Admin dashboard'],
 ];
@@ -24,6 +28,16 @@ export default function App() {
           <Route path="/register" element={<RegisterPage />} />
         </Route>
         <Route path="*" element={<ComingSoonPage title="Page not found" />} />
+      </Route>
+            <Route element={<ProtectedRoute role="donor" />}>
+        <Route path="/donor" element={<DonorLayout />}>
+          <Route index element={<DonationListPage key="active" />} />
+          <Route path="history" element={<DonationListPage key="history" history />} />
+          <Route path="new" element={<DonationFormPage key="new" />} />
+          <Route path="donations/:id" element={<DonationDetailPage />} />
+          <Route path="donations/:id/edit" element={<DonationFormPage />} />
+          <Route path="profile" element={<ProfilePage />} />
+        </Route>
       </Route>
 
       {dashboards.map(([role, title]) => (

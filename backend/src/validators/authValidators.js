@@ -31,3 +31,8 @@ export const loginSchema = z.object({
   email,
   password: z.string().min(1, 'Enter your password').max(200),
 });
+export const profileSchema = z.object({
+  name: common.name,
+  phone: common.phone,
+  address: z.string().trim().max(300),
+});

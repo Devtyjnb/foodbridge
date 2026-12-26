@@ -26,6 +26,8 @@ async function toPublicUser(user) {
     name: user.name,
     email: user.email,
     role: user.role,
+    phone: user.phone,
+    address: user.address,
     verificationStatus: profile?.verificationStatus,
   };
 }
@@ -71,4 +73,9 @@ export function logout(req, res) {
 
 export async function getMe(req, res) {
   res.json({ user: await toPublicUser(req.user) });
+}
+
+export async function updateMe(req, res) {
+  const user = await User.findByIdAndUpdate(req.user._id, req.body, { returnDocument: 'after' });
+  res.json({ user: await toPublicUser(user) });
 }
