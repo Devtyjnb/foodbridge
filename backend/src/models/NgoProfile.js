@@ -6,6 +6,9 @@ const ngoProfileSchema = new mongoose.Schema(
     organizationName: { type: String, required: true },
     registrationNumber: { type: String, required: true },
     verificationStatus: { type: String, enum: ['pending', 'verified', 'rejected'], default: 'pending' },
+    rejectionReason: String,
+    reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    reviewedAt: Date,
   },
   { timestamps: true }
 );
