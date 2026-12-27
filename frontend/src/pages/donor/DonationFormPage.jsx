@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import Field from '../../components/ui/Field.jsx';
+import LocationPicker from '../../components/map/LocationPicker.jsx';
 import { getDonation, saveDonation } from '../../api/donations.js';
 import { getErrorMessage } from '../../api/client.js';
 import { useAuth } from '../../hooks/useAuth.js';
@@ -29,6 +30,7 @@ export default function DonationFormPage() {
   async function handleSubmit(event) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
+    if (!data.get('lat')) return setError('Pin the pickup location on the map');
     const files = data.getAll('images').filter((file) => file.size);
     if (files.length > 3 || files.some((file) => file.size > 3 * 1024 * 1024)) {
       return setError('Choose up to 3 photos, each under 3 MB');
@@ -50,6 +52,7 @@ export default function DonationFormPage() {
 
   if (id && !donation) return <p>{error || 'Loading…'}</p>;
   const d = donation ?? {};
+  const saved = d.location && { lat: d.location.coordinates[1], lng: d.location.coordinates[0] };
 
   return (
     <>
@@ -77,6 +80,9 @@ export default function DonationFormPage() {
         <Field label="Photos (up to 3)" name="images" type="file" accept="image/jpeg,image/png,image/webp" multiple required={false} />
         <div className="sm:col-span-2">
           <Field label="Pickup address" name="pickupAddress" as="textarea" minLength={10} defaultValue={d.pickupAddress ?? user.address} />
+        </div>
+        <div className="sm:col-span-2">
+          <LocationPicker initial={saved} />
         </div>
         {error && <p role="alert" className="text-red-700 sm:col-span-2">{error}</p>}
         <button disabled={busy} className="rounded-lg bg-forest py-3 font-semibold text-white disabled:opacity-60 sm:col-span-2">

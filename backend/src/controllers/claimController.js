@@ -12,18 +12,31 @@ export async function requireVerified(req, res, next) {
 
 export async function listAvailable(req, res) {
   await markExpired();
-  const { category, hours, minKg } = req.query;
+  const { category, hours, minKg, lat, lng, radius } = req.query;
   const filter = { status: 'available', pickupDeadline: { $gt: new Date() } };
 
   if (typeof category === 'string' && category) filter.category = category;
   if (Number(hours) > 0) filter.pickupDeadline.$lte = new Date(Date.now() + Number(hours) * 3600000);
   if (Number(minKg) > 0) filter.estimatedKg = { $gte: Number(minKg) };
 
-  // The address and donor stay private until the food is claimed
-  const donations = await Donation.find(filter)
-    .select('-pickupAddress -donor -activeClaim')
-    .sort({ pickupDeadline: 1 })
-    .limit(50);
+  // Address, exact location and donor stay private until claimed
+  const hidden = { pickupAddress: 0, location: 0, donor: 0, activeClaim: 0 };
+  const hasPoint = lat && lng && Math.abs(Number(lat)) <= 90 && Math.abs(Number(lng)) <= 180;
+  let donations;
+
+  if (hasPoint) {
+    const search = {
+      near: { type: 'Point', coordinates: [Number(lng), Number(lat)] },
+      key: 'approxLocation',
+      distanceField: 'distance',
+      spherical: true,
+      query: filter,
+    };
+    if (Number(radius) > 0) search.maxDistance = Number(radius) * 1000;
+    donations = await Donation.aggregate([{ $geoNear: search }, { $limit: 50 }, { $project: hidden }]);
+  } else {
+    donations = await Donation.find(filter, hidden).sort({ pickupDeadline: 1 }).limit(50);
+  }
   res.json({ donations });
 }
 
@@ -37,6 +50,7 @@ export async function listMine(req, res) {
   for (const claim of claims) {
     if (claim.donation && !['active', 'completed'].includes(claim.status)) {
       delete claim.donation.pickupAddress;
+      delete claim.donation.location;
       delete claim.donation.donor;
     }
   }

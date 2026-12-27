@@ -1,9 +1,14 @@
 import mongoose from 'mongoose';
 
+const pointSchema = new mongoose.Schema(
+  { type: { type: String, enum: ['Point'] }, coordinates: [Number] },
+  { _id: false }
+);
+
 const donationSchema = new mongoose.Schema(
   {
     donor: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-        activeClaim: { type: mongoose.Schema.Types.ObjectId, ref: 'Claim' },
+    activeClaim: { type: mongoose.Schema.Types.ObjectId, ref: 'Claim' },
     foodName: String,
     description: String,
     category: String,
@@ -16,6 +21,8 @@ const donationSchema = new mongoose.Schema(
     allergens: String,
     dietary: String,
     pickupAddress: String,
+    location: pointSchema,       // exact, private until claimed
+    approxLocation: pointSchema, // rounded, used for searching
     images: [{ _id: false, url: String, publicId: String }],
     status: {
       type: String,
@@ -27,5 +34,6 @@ const donationSchema = new mongoose.Schema(
 );
 
 donationSchema.index({ donor: 1, createdAt: -1 });
+donationSchema.index({ approxLocation: '2dsphere' });
 
 export default mongoose.model('Donation', donationSchema);
