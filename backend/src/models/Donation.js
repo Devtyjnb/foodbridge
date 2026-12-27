@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 const donationSchema = new mongoose.Schema(
   {
     donor: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+        activeClaim: { type: mongoose.Schema.Types.ObjectId, ref: 'Claim' },
     foodName: String,
     description: String,
     category: String,

@@ -1,6 +1,7 @@
 import Donation from '../models/Donation.js';
 import { uploadAll, removeImages } from '../services/imageService.js';
 import { markExpired } from '../services/expiryService.js';
+import Claim from '../models/Claim.js';
 
 // Only your own, still available, unexpired donations can be changed
 const editable = (req) => ({
@@ -55,8 +56,11 @@ export async function updateDonation(req, res) {
 }
 
 export async function deleteDonation(req, res) {
-  const donation = await Donation.findOneAndDelete(editable(req));
+  const hasHistory = await Claim.exists({ donation: req.params.id });
+  const donation = hasHistory
+    ? await Donation.findOneAndUpdate(editable(req), { status: 'cancelled' })
+    : await Donation.findOneAndDelete(editable(req));
   if (!donation) return res.status(409).json(locked);
-  await removeImages(donation.images);
-  res.json({ message: 'Donation deleted' });
+  if (!hasHistory) await removeImages(donation.images);
+  res.json({ message: 'Removed' });
 }

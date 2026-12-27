@@ -1,7 +1,11 @@
 import Donation from '../models/Donation.js';
+import Claim from '../models/Claim.js';
 
-export const markExpired = (filter = {}) =>
-  Donation.updateMany(
-    { ...filter, status: 'available', pickupDeadline: { $lte: new Date() } },
-    { status: 'expired' }
-  );
+export async function markExpired(filter = {}) {
+  const open = { status: { $in: ['available', 'claimed'] } };
+  const ids = await Donation.find({ ...filter, ...open, pickupDeadline: { $lte: new Date() } }).distinct('_id');
+  if (!ids.length) return;
+
+  await Donation.updateMany({ _id: { $in: ids }, ...open }, { status: 'expired' });
+  await Claim.updateMany({ donation: { $in: ids }, status: 'active' }, { status: 'expired' });
+}

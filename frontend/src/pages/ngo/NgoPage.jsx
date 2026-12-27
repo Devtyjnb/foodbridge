@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Field from '../../components/ui/Field.jsx';
 import { getNgoProfile, resubmitNgo } from '../../api/verification.js';
 import { getErrorMessage } from '../../api/client.js';
+import NgoDashboard from './NgoDashboard.jsx';
 
 const messages = {
   pending: 'Your application is waiting for admin review. Refresh later to check.',
@@ -30,6 +31,7 @@ export default function NgoPage() {
 
   if (!profile) return <p>{error || 'Loading…'}</p>;
   const { verificationStatus: status } = profile;
+    if (status === 'verified') return <NgoDashboard />;
 
   return (
     <>

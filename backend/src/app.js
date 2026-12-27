@@ -1,6 +1,7 @@
 import express from 'express';
 import helmet from 'helmet';
 import morgan from 'morgan';
+import claimRoutes from './routes/claimRoutes.js';
 import cookieParser from 'cookie-parser';
 import healthRoutes from './routes/healthRoutes.js';
 import authRoutes from './routes/authRoutes.js';
@@ -21,6 +22,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/donations', donationRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/ngo', ngoRoutes);
+app.use('/api/claims', claimRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
