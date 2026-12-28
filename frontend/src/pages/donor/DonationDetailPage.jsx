@@ -5,6 +5,7 @@ import PickupCode from '../../components/donation/PickupCode.jsx';
 import Timeline from '../../components/donation/Timeline.jsx';
 import { getDonation, deleteDonation } from '../../api/donations.js';
 import { getErrorMessage } from '../../api/client.js';
+import ReportButton from '../../components/donation/ReportButton.jsx';
 
 export default function DonationDetailPage() {
   const { id } = useParams();
@@ -50,6 +51,8 @@ export default function DonationDetailPage() {
       </ul>
       {d.pickupCode && <PickupCode code={d.pickupCode} />}
       <Timeline donation={d} />
+      {d.claim && <ReportButton donationId={d._id} about="ngo" />}
+
       {error && <p role="alert" className="mt-3 text-red-700">{error}</p>}
       {d.status === 'available' && (
         <div className="mt-6 flex gap-4">

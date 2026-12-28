@@ -9,6 +9,8 @@ import donationRoutes from './routes/donationRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
 import notificationRoutes from './routes/notificationRoutes.js';
 import ngoRoutes from './routes/ngoRoutes.js';
+import reportRoutes from './routes/reportRoutes.js';
+import statsRoutes from './routes/statsRoutes.js';
 import { notFound, errorHandler } from './middleware/errorHandlers.js';
 
 const app = express();
@@ -19,6 +21,8 @@ app.use(express.json({ limit: '100kb' }));
 app.use(cookieParser());
 
 app.use('/api/health', healthRoutes);
+app.use('/api/reports', reportRoutes);
+app.use('/api/stats', statsRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/donations', donationRoutes);
 app.use('/api/admin', adminRoutes);

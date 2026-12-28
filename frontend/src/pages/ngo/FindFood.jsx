@@ -5,6 +5,7 @@ import DonationInfo from '../../components/donation/DonationInfo.jsx';
 import { useList } from '../../hooks/useList.js';
 import { getPosition } from '../../utils/getPosition.js';
 import { listAvailable, claimDonation } from '../../api/claims.js';
+import ReportButton from '../../components/donation/ReportButton.jsx';
 
 const input = 'rounded-lg border border-forest/20 bg-white px-3 py-2 text-sm';
 const toLatLng = (d) => [d.approxLocation.coordinates[1], d.approxLocation.coordinates[0]];
@@ -66,13 +67,14 @@ export default function FindFood() {
           {!items && <p>Loading…</p>}
           {items?.length === 0 && <p className="rounded-xl bg-white p-6">No food matches right now.</p>}
           {items?.map((d) => (
-            <DonationInfo key={d._id} d={d} status="available">
+                     <DonationInfo key={d._id} d={d} status="available">
               <button
                 onClick={() => window.confirm('Claim this food?') && run(() => claimDonation(d._id))}
                 className="mt-3 rounded-lg bg-forest px-5 py-2 text-sm font-semibold text-white"
               >
                 Claim
               </button>
+              <ReportButton donationId={d._id} about="donation" />
             </DonationInfo>
           ))}
         </div>

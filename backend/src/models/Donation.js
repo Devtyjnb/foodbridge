@@ -20,6 +20,7 @@ const donationSchema = new mongoose.Schema(
     storage: String,
     allergens: String,
     dietary: String,
+        removedReason: String,
     pickupAddress: String,
     location: pointSchema,       // exact, private until claimed
     approxLocation: pointSchema, // rounded, used for searching

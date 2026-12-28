@@ -18,3 +18,17 @@
 
 body { @apply bg-white font-sans text-ink antialiased; }
 h1, h2, h3 { @apply font-display tracking-tight; }
+@keyframes slide-in { from { transform: translateX(100%); } }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes ring {
+  0%, 70%, 100% { rotate: 0deg; }
+  75% { rotate: 15deg; }
+  85% { rotate: -12deg; }
+  95% { rotate: 6deg; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-slide-in { animation: slide-in 0.3s ease-out; }
+  .animate-rise { animation: rise 0.35s ease-out backwards; }
+  .animate-ring { animation: ring 2s infinite; transform-origin: top center; }
+}
