@@ -11,17 +11,21 @@ export default function AuthProvider({ children }) {
       .then(setUser)
       .catch(() => setUser(null))
       .finally(() => setLoading(false));
+
+    const end = () => setUser(null);
+    window.addEventListener('session-ended', end);
+    return () => window.removeEventListener('session-ended', end);
   }, []);
 
   const login = async (data) => setUser(await loginUser(data));
   const register = async (data) => setUser(await registerUser(data));
   const logout = async () => {
     await logoutUser();
-    setUser(<AuthContext.Provider value={{ user, setUser, loading, login, register, logout }}></AuthContext.Provider>);
+    setUser(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, setUser, loading, login, register, logout }}>
       {children}
     </AuthContext.Provider>
   );
