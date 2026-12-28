@@ -60,7 +60,7 @@ function AutoResize() {
 export default function BaseMap({ point, onPick, zoom = 13, className = 'h-80', children }) {
   return (
     <div className={`isolate ${className}`}>
-      <MapContainer center={[22.9, 78.6]} zoom={4} maxZoom={19} zoomSnap={0.5} zoomDelta={0.5} className="h-full w-full rounded-lg">
+      <MapContainer center={[22.9, 78.6]} zoom={4} minZoom={4} maxZoom={19} zoomSnap={0.5} zoomDelta={0.5} className="h-full w-full rounded-lg">
         {key ? (
           <OlaLayer />
         ) : (

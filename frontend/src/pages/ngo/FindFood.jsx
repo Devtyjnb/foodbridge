@@ -1,12 +1,26 @@
-import { useCallback, useState } from 'react';
-import { Circle, CircleMarker, Popup } from 'react-leaflet';
+import { useCallback, useEffect, useState } from 'react';
+import { Circle, CircleMarker, Popup, useMap } from 'react-leaflet';
 import BaseMap from '../../components/map/BaseMap.jsx';
 import DonationInfo from '../../components/donation/DonationInfo.jsx';
 import { useList } from '../../hooks/useList.js';
 import { getPosition } from '../../utils/getPosition.js';
 import { listAvailable, claimDonation } from '../../api/claims.js';
 
-const input = 'rounded-lg border bg-white px-3 py-2';
+const input = 'rounded-lg border border-forest/20 bg-white px-3 py-2 text-sm';
+const toLatLng = (d) => [d.approxLocation.coordinates[1], d.approxLocation.coordinates[0]];
+
+// Zooms the map to the listed food
+function FitToFood({ items, active }) {
+  const map = useMap();
+
+  useEffect(() => {
+    if (active && items.length) {
+      map.fitBounds(items.map(toLatLng), { padding: [40, 40], maxZoom: 13, animate: false });
+    }
+  }, [map, items, active]);
+
+  return null;
+}
 
 export default function FindFood() {
   const [filters, setFilters] = useState({ category: '', hours: '', minKg: '', radius: '' });
@@ -15,6 +29,7 @@ export default function FindFood() {
   const loader = useCallback(() => listAvailable({ ...filters, ...point }), [filters, point]);
   const { items, error, run } = useList(loader);
   const change = (e) => setFilters({ ...filters, [e.target.name]: e.target.value });
+  const mapped = items?.filter((d) => d.approxLocation);
 
   const locate = () =>
     getPosition()
@@ -23,7 +38,7 @@ export default function FindFood() {
 
   return (
     <>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <select name="category" aria-label="Category" onChange={change} className={input}>
           <option value="">All categories</option>
           {['cooked', 'bakery', 'produce', 'dairy', 'packaged', 'other'].map((c) => <option key={c}>{c}</option>)}
@@ -40,44 +55,41 @@ export default function FindFood() {
           <option value="10">Within 10 km</option>
           <option value="25">Within 25 km</option>
         </select>
-        <input name="minKg" type="number" min="0" placeholder="Minimum kg" aria-label="Minimum kg" onChange={change} className={input} />
+        <input name="minKg" type="number" min="0" placeholder="Minimum kg" aria-label="Minimum kg" onChange={change} className={`w-32 ${input}`} />
+        <button onClick={locate} className="text-sm font-semibold underline">Use my location</button>
       </div>
+      {notice && <p role="alert" className="mt-2">{notice}</p>}
+      {error && <p role="alert" className="mt-2 text-red-700">{error}</p>}
 
-      <p className="my-3">
-        <button onClick={locate} className="font-semibold underline">Use my location</button>
-        {' '}or click the map to search from a spot.
-      </p>
-      {notice && <p role="alert">{notice}</p>}
-      <BaseMap point={point} onPick={setPoint}>
-        {point && <CircleMarker center={point} radius={8} pathOptions={{ color: '#a34a0b' }} />}
-        {items?.filter((d) => d.approxLocation).map((d) => (
-          <Circle
-            key={d._id}
-            center={[d.approxLocation.coordinates[1], d.approxLocation.coordinates[0]]}
-            radius={800}
-            bubblingMouseEvents={false}
-          >
-            <Popup>{d.foodName}: approximate area</Popup>
-          </Circle>
-        ))}
-      </BaseMap>
+      <div className="mt-5 grid items-start gap-5 lg:grid-cols-[1fr_24rem]">
+        <div className="order-2 space-y-4 lg:order-1">
+          {!items && <p>Loading…</p>}
+          {items?.length === 0 && <p className="rounded-xl bg-white p-6">No food matches right now.</p>}
+          {items?.map((d) => (
+            <DonationInfo key={d._id} d={d} status="available">
+              <button
+                onClick={() => window.confirm('Claim this food?') && run(() => claimDonation(d._id))}
+                className="mt-3 rounded-lg bg-forest px-5 py-2 text-sm font-semibold text-white"
+              >
+                Claim
+              </button>
+            </DonationInfo>
+          ))}
+        </div>
 
-      {error && <p role="alert" className="mt-3 text-red-700">{error}</p>}
-      {!items && <p className="mt-4">Loading…</p>}
-      {items?.length === 0 && <p className="mt-4">No food matches right now.</p>}
-      <ul className="mt-4 space-y-3">
-        {items?.map((d) => (
-          <li key={d._id} className="rounded-xl bg-white p-5">
-            <DonationInfo d={d} />
-            <button
-              onClick={() => window.confirm('Claim this food?') && run(() => claimDonation(d._id))}
-              className="mt-3 rounded-lg bg-forest px-4 py-2 font-semibold text-white"
-            >
-              Claim
-            </button>
-          </li>
-        ))}
-      </ul>
+        <div className="order-1 lg:sticky lg:top-4 lg:order-2">
+          <BaseMap point={point} onPick={setPoint} className="h-64 lg:h-[30rem]">
+            <FitToFood items={mapped ?? []} active={!point} />
+            {point && <CircleMarker center={point} radius={8} pathOptions={{ color: '#a34a0b' }} />}
+            {mapped?.map((d) => (
+              <Circle key={d._id} center={toLatLng(d)} radius={800} bubblingMouseEvents={false}>
+                <Popup>{d.foodName}: approximate area</Popup>
+              </Circle>
+            ))}
+          </BaseMap>
+          <p className="mt-2 text-sm">Click the map to search from that spot.</p>
+        </div>
+      </div>
     </>
   );
 }

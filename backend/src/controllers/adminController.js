@@ -1,6 +1,7 @@
 import User from '../models/User.js';
 import NgoProfile from '../models/NgoProfile.js';
 import Donation from '../models/Donation.js';
+import { notify } from '../services/notificationService.js';
 
 export async function getStats(req, res) {
   const [donors, pending, verified, donations] = await Promise.all([
@@ -33,5 +34,10 @@ export async function reviewNgo(req, res) {
     { returnDocument: 'after' }
   );
   if (!ngo) return res.status(409).json({ message: 'This application was already reviewed' });
+    const message =
+    req.body.status === 'verified'
+      ? 'Your NGO is verified. You can now claim food.'
+      : `Your NGO application was rejected: ${req.body.reason}`;
+  await notify(ngo.user, message);
   res.json({ ngo });
 }

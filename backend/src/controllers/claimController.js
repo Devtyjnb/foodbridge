@@ -1,6 +1,7 @@
 import Donation from '../models/Donation.js';
 import Claim from '../models/Claim.js';
 import NgoProfile from '../models/NgoProfile.js';
+import { notify } from '../services/notificationService.js';
 import { markExpired } from '../services/expiryService.js';
 import { createClaim, changeClaim } from '../services/claimService.js';
 
@@ -57,11 +58,28 @@ export async function listMine(req, res) {
   res.json({ claims: claims.filter((claim) => claim.donation) });
 }
 
-export async function claimDonation(req, res) {
-  await createClaim(req.params.id, req.user._id);
-  res.status(201).json({ message: 'Claimed' });
+const texts = {
+  claim: (ngo, food) => `${ngo} claimed your ${food}.`,
+  cancel: (ngo, food) => `${ngo} cancelled its claim on your ${food}.`,
+  pickup: (ngo, food) => `${ngo} collected your ${food}.`,
+  complete: (ngo, food) => `${ngo} handed over your ${food}. Thank you!`,
+};
+
+async function tellDonor(donationId, ngoId, action) {
+  const [donation, ngo] = await Promise.all([
+    Donation.findById(donationId),
+    NgoProfile.findOne({ user: ngoId }),
+  ]);
+  if (donation && ngo) {
+    await notify(donation.donor, texts[action](ngo.organizationName, donation.foodName), donation._id);
+  }
 }
 
+export async function claimDonation(req, res) {
+  await createClaim(req.params.id, req.user._id);
+  await tellDonor(req.params.id, req.user._id, 'claim');
+  res.status(201).json({ message: 'Claimed' });
+}
 export async function updateClaim(req, res) {
   const { action, id } = req.params;
   const reason = String(req.body?.reason ?? '').trim().slice(0, 300);
@@ -72,5 +90,7 @@ export async function updateClaim(req, res) {
   }
   await markExpired();
   await changeClaim(id, req.user._id, action, { reason, code });
+  const claim = await Claim.findById(id);
+  await tellDonor(claim.donation, req.user._id, action);
   res.json({ message: 'Updated' });
 }
