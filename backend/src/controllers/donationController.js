@@ -2,6 +2,8 @@ import Donation from '../models/Donation.js';
 import { uploadAll, removeImages } from '../services/imageService.js';
 import { markExpired } from '../services/expiryService.js';
 import Claim from '../models/Claim.js';
+import NgoProfile from '../models/NgoProfile.js';
+import { pickupCode } from '../utils/pickupCode.js';
 
 // Only your own, still available, unexpired donations can be changed
 const editable = (req) => ({
@@ -32,8 +34,20 @@ export async function listMyDonations(req, res) {
 
 export async function getMyDonation(req, res) {
   await markExpired({ donor: req.user._id });
-  const donation = await Donation.findOne({ _id: req.params.id, donor: req.user._id });
+  const donation = await Donation.findOne({ _id: req.params.id, donor: req.user._id }).lean();
   if (!donation) return res.status(404).json({ message: 'Donation not found' });
+
+  const claim = await Claim.findOne({ donation: donation._id, status: { $in: ['active', 'completed'] } });
+  if (claim) {
+    const ngo = await NgoProfile.findOne({ user: claim.ngo });
+    donation.claim = {
+      ngoName: ngo?.organizationName,
+      claimedAt: claim.claimedAt,
+      pickedUpAt: claim.pickedUpAt,
+      completedAt: claim.completedAt,
+    };
+    if (donation.status === 'claimed') donation.pickupCode = pickupCode(claim.id);
+  }
   res.json({ donation });
 }
 

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import StatusBadge from '../../components/donation/StatusBadge.jsx';
+import PickupCode from '../../components/donation/PickupCode.jsx';
+import Timeline from '../../components/donation/Timeline.jsx';
 import { getDonation, deleteDonation } from '../../api/donations.js';
 import { getErrorMessage } from '../../api/client.js';
 
@@ -11,7 +13,10 @@ export default function DonationDetailPage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    getDonation(id).then(setDonation).catch((e) => setError(getErrorMessage(e)));
+    const load = () => getDonation(id).then(setDonation).catch((e) => setError(getErrorMessage(e)));
+    load();
+    const timer = setInterval(load, 10000); // shows NGO updates without refreshing
+    return () => clearInterval(timer);
   }, [id]);
 
   async function handleDelete() {
@@ -40,10 +45,11 @@ export default function DonationDetailPage() {
         <li>Quantity: {d.quantity} {d.unit} (about {d.estimatedKg} kg)</li>
         <li>Diet: {d.dietary}. Allergens: {d.allergens}</li>
         <li>Storage: {d.storage}</li>
-        <li>Prepared: {new Date(d.preparedAt).toLocaleString()}</li>
         <li>Pick up by: {new Date(d.pickupDeadline).toLocaleString()}</li>
         <li>Address: {d.pickupAddress}</li>
       </ul>
+      {d.pickupCode && <PickupCode code={d.pickupCode} />}
+      <Timeline donation={d} />
       {error && <p role="alert" className="mt-3 text-red-700">{error}</p>}
       {d.status === 'available' && (
         <div className="mt-6 flex gap-4">

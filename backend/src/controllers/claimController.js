@@ -65,11 +65,12 @@ export async function claimDonation(req, res) {
 export async function updateClaim(req, res) {
   const { action, id } = req.params;
   const reason = String(req.body?.reason ?? '').trim().slice(0, 300);
+  const code = String(req.body?.code ?? '').trim().toUpperCase();
 
   if (action === 'cancel' && reason.length < 5) {
     return res.status(400).json({ message: 'Give a short reason' });
   }
   await markExpired();
-  await changeClaim(id, req.user._id, action, reason);
+  await changeClaim(id, req.user._id, action, { reason, code });
   res.json({ message: 'Updated' });
 }

@@ -3,6 +3,7 @@ import FindFood from './FindFood.jsx';
 import DonationInfo from '../../components/donation/DonationInfo.jsx';
 import { useList } from '../../hooks/useList.js';
 import { listClaims, updateClaim } from '../../api/claims.js';
+import PickupVerify from './PickupVerify.jsx';
 
 const button = 'rounded-lg bg-forest px-4 py-2 font-semibold text-white';
 
@@ -13,7 +14,7 @@ function MyPickups() {
 
   function cancel(id) {
     const reason = window.prompt('Why are you cancelling?');
-    if (reason !== null) run(() => updateClaim(id, 'cancel', reason));
+       if (reason !== null) run(() => updateClaim(id, 'cancel', { reason }));
   }
 
   return (
@@ -39,9 +40,9 @@ function MyPickups() {
               </a>
             )}
             {d.donor && <p>Contact: {d.donor.name}, {d.donor.phone}</p>}
-            {status === 'active' && d.status === 'claimed' && (
-              <div className="mt-3 flex gap-3">
-                <button onClick={() => run(() => updateClaim(_id, 'pickup'))} className={button}>Confirm pickup</button>
+                     {status === 'active' && d.status === 'claimed' && (
+              <div className="mt-3 space-y-3">
+                <PickupVerify onVerify={(code) => run(() => updateClaim(_id, 'pickup', { code }))} />
                 <button onClick={() => cancel(_id)} className="font-semibold text-red-700 underline">Cancel claim</button>
               </div>
             )}
