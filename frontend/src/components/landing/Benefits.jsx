@@ -13,7 +13,7 @@ export default function Benefits() {
           <h2 className="text-2xl font-bold">{title}</h2>
           <p className="mt-3 mb-6">{text}</p>
           <div className="mt-auto">
-            <Button to="/register" variant="secondary">{action}</Button>
+                        <Button to={action === 'Join as an NGO' ? '/register?role=ngo' : '/register'} variant="secondary">{action}</Button>
           </div>
         </div>
       ))}
